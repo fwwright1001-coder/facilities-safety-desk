@@ -1,0 +1,52 @@
+# Automatic checks for every pull request and every push to master:
+# the type check, the lint, and the eight test scripts that need no database
+# and no key (npm run test:ci).
+#
+# Left out by name:
+# - test:backlog and test:backlog-ui: they hold tests for problems that are
+#   still open, and such a test fails until its problem is fixed.
+# - every script that needs a database or a running app.
+#
+# The checks run on Windows: that is where these tests have been run so far.
+# The app is built and hosted on Linux, so a mistake that shows only on Linux
+# (for example a wrong upper or lower case letter in an import path) is not
+# caught here.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+# A newer push to a pull request stops that pull request's older run. Each
+# push to master is a group of its own, so its run is never stopped or
+# replaced and every commit on master keeps its result.
+concurrency:
+  group: checks-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install
+        run: npm ci
+      # One command for each step: in PowerShell only the last command of a
+      # step decides its result.
+      - name: Route types
+        run: npx next typegen
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Lint
+        run: npm run lint
+      - name: Tests (no database, no key)
+        run: npm run test:ci

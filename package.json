@@ -10,6 +10,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test:ci": "npm run test:app && npm run test:assistant && npm run test:claude && npm run test:semantic && npm run test:auth-config && npm run test:catalog && npm run test:client && npm run test:source-bytes",
     "test:ui": "tsx --test tests/local-records.test.ts",
     "test:app": "tsx --test tests/app-quality.test.ts tests/csv.test.ts tests/local-records.test.ts tests/app-time.test.ts tests/page-titles.test.ts",
     "test:assistant": "node --conditions=react-server --import tsx --test tests/assistant.test.ts tests/assistant-service.test.ts tests/assistant-model-pause.test.ts tests/refusal-followups.test.ts tests/routing-schema-none.test.ts tests/declined-question-privacy.test.ts",
