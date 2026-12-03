@@ -68,6 +68,8 @@ The launcher starts its own PostgreSQL on port 54331, applies the migrations, lo
 
 The results in the two tables are from November 5 to 16, 2026; the paragraph under the second table says which check ran when. Some scripts are not in the tables, among them `test:source-bytes` and the backlog scripts `test:backlog`, `test:backlog-ui` and `test:backlog-db`. The backlog scripts hold the tests written for problems found in reviews of the app, with guards around them; a test for a problem that is still open fails until the problem is fixed. On December 1, 2026, ten scripts that need nothing running (`test:app`, `test:assistant`, `test:claude`, `test:semantic`, `test:catalog`, `test:auth-config`, `test:client`, `test:source-bytes`, `test:backlog` and `test:backlog-ui`) passed every test except 117 in the two backlog scripts among them.
 
+On December 3, 2026, the same ten scripts ran three times in a row on the code of pull request 22, which went live on December 1, with stand-ins for the AI model and the embeddings service. All three runs gave the same result: 1,384 of 1,501 tests pass, and the 117 that fail are 104 in `test:backlog` and 13 in `test:backlog-ui`. By script: `test:app` 36 of 36, `test:assistant` 60 of 60, `test:claude` 27 of 27, `test:semantic` 35 of 35, `test:catalog` 30 of 30, `test:auth-config` 4 of 4, `test:client` 23 of 23, `test:source-bytes` 2 of 2, `test:backlog` 744 of 848 and `test:backlog-ui` 423 of 436. These counts are higher than in the tables, because the scripts hold more tests now. The runs were on Windows with Node.js 24.13 and with Next.js 16.4.6 installed, while `package.json` named 16.4.3. They do not include the scripts that use a database or a running app. What a tag in a test name means, for example `[plat-05]`, is in [docs/TICKET_TAGS.md](docs/TICKET_TAGS.md).
+
 These need nothing running:
 
 | Command | What it covers | Result when last recorded |
@@ -135,6 +137,7 @@ To try it on a computer without a key, run `npm run embeddings:stub` in one term
 | [docs/ASSISTANT_REVIEW.md](docs/ASSISTANT_REVIEW.md) | How the assistant answers and how it was evaluated |
 | [docs/APP_REVIEW.md](docs/APP_REVIEW.md) | Form, register, import and insights workflows |
 | [docs/DESIGN_REVIEW.md](docs/DESIGN_REVIEW.md) | Visual design and asset credits |
+| [docs/TICKET_TAGS.md](docs/TICKET_TAGS.md) | What a tag such as `gate-18` or `[plat-05]` in a comment or a test name means |
 | [docs/live-test-report-2026-11-04.md](docs/live-test-report-2026-11-04.md) | Kai's manual test of the earlier production version |
 
 The five review files were written on November 3 for separate draft pull requests. Each has a note at the top saying so.

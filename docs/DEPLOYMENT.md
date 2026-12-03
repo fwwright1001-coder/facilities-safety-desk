@@ -1,8 +1,26 @@
 # Deploying this version
 
-For the Vercel project owner. Read this before merging the pull request that adds sign-in. Open it in its own browser tab and keep it open; plan about 30 minutes in one sitting for steps 1 to 6.
+For the Vercel project owner. Everything here is done in the Vercel and GitHub websites and in the app itself. No terminal, Node.js or Git is needed.
 
-Everything here is done in the Vercel and GitHub websites and in the app itself. No terminal, Node.js or Git is needed.
+## Which merge the numbered steps describe
+
+Steps 0 to 8 ("Before merging" and "After the merge") were written for the merge that added sign-in. The sections "What changes on the live site" and "What happens to existing data" describe that merge too. It is done. These parts stay here as its record. Do not repeat the steps for a later merge.
+
+Most important: do not repeat step 1. The live site already has its `BETTER_AUTH_SECRET`, and it must not be replaced. A backup can be restored only with the value it was made with, and the text of pull request 22 warns that a changed secret signs everyone out.
+
+## A later merge
+
+For a pull request that is merged after sign-in exists:
+
+1. If the pull request changes what the build does to the database, for example with a new file under `db/migrations`: take a database snapshot as in step 0, from the production branch of the database, under a new name. Otherwise the snapshot is optional, as step 0 says.
+2. In Vercel, check that `DATABASE_URL`, and `DATABASE_URL_UNPOOLED` if it is set, ask for an encrypted connection and name the same database. The rule is under "What the production build does". If the check fails there, the build stops before anything changes.
+3. In Vercel **Deployments**, note the deployment marked **Production** and **Current**: that is the one Instant Rollback would return to.
+4. Merge the pull request on its own, with the default option "Create a merge commit".
+5. When the new production deployment shows Ready, check the live site before merging anything else: sign in and ask the assistant a question.
+
+### The merge of December 1, 2026 (pull request 22)
+
+Pull request 22 (the reviewed fixes) was merged on December 1, 2026, at 10:15 PM Central time, with a merge commit (`607aa68`). Vercel reported the production build as finished at 10:16 PM, and the version of pull request 22 has been the live site since then. Which checks were made before that merge is not recorded in this guide. What was checked on the live site afterwards is under "Checked and not checked".
 
 ## What changes on the live site
 
@@ -74,6 +92,8 @@ The build command in `vercel.json` runs five steps in order:
 | `010_audit_migration_007_retirements` | Adds no table. It writes one audit entry for each document version that migration 007 retired, so the audit page shows those retirements. It adds nothing on a second run |
 | `011_question_limit_holds` | One table (`question_holds`) and one index: one row for each question that the hourly question limit let through and that is still being answered. The row is removed once its answer is logged or has failed; a row left by a cut-off request counts for one hour and is removed the next time that account asks |
 
+Since the merge of December 1, 2026, every migration in this table is applied in production. This follows from the build: Vercel reported it as passed, and the build stops at the first step that fails. The production database itself was not read for this guide.
+
 ## After the merge
 
 **3. Confirm the deployment worked.**
@@ -130,6 +150,8 @@ In Vercel, open **Deployments**, find the row marked **Production** just below t
 - Leave the two settings you kept in place.
 - While rolled back, the site runs the previous production version.
 - After a rollback, Vercel stops putting new merges live on its own. Check the fix on its preview or on a computer before merging it. When its deployment shows Ready, open that deployment's menu (⋮) under **Deployments** and choose **Promote**; the project's **Overview** page offers the same under the production deployment. The accounts created earlier work again. Do not repeat steps 1 to 4.
+
+Some of these points were written for the merge that added sign-in ("your administrator account", "the two settings you kept", "steps 1 to 4"). A rollback from the version that went live on December 1, 2026 differs in two ways. The version before it has sign-in too, and it uses the same account tables. And the seven newer database changes stay, because a rollback never undoes a database change. The older code should still work on those seven changes, because six of the seven only add things. This was read from the code. It was not tried. After each later merge, Instant Rollback returns to the deployment before that merge.
 
 This was rehearsed on a separate Vercel test project on November 5. The sign-in version was rolled back to the version without sign-in in a few seconds. That older version worked against the database that already had the new tables. After the rollback was undone, the accounts were still there and sign-in worked. It has not been rehearsed on the team's project.
 
@@ -235,6 +257,17 @@ When to move: at tens of thousands of passages. The comparison stays fast (50,00
 
 ## Checked and not checked
 
+Checked for pull request 22 on the team's live site, on December 1 and 2, 2026:
+
+- Vercel reported the production build of the merge as passed on December 1 at 10:16 PM Central time, about a minute after the merge. The build log was not read for this guide.
+- On December 2 the sign-in page of the live site answered with the page title that pull request 22 brought in.
+- On December 2 in the afternoon three questions were asked on the live site, each once, with keyword search: how to report mold, what to do when a coworker has collapsed and is not breathing, and how much forklift operators are paid. Each got the expected kind of reply: an answer from the right document, the emergency sentence with passages that give 911, and a refusal.
+- On December 2 in the evening 29 questions were asked there, each once, with keyword search (the three above among them), and the nine pages of the menu were opened. All 29 got the kind of reply that was expected. For three of them the expected reply is a known shortfall: no answer, a thin answer, and "not covered" for an emergency in plain words. Every page loaded without an error message.
+
+None of this is a full test of the live site by a person.
+
+Checked on a development computer on December 3, 2026, on the code of pull request 22: the ten test scripts that need nothing running, three times in a row, with stand-ins for the AI model and the embeddings service. All three runs gave the same result: 1,384 of 1,501 tests pass. The 117 that fail are tests for problems that are still open, 104 in `test:backlog` and 13 in `test:backlog-ui`. By script: `test:app` 36 of 36, `test:assistant` 60 of 60, `test:claude` 27 of 27, `test:semantic` 35 of 35, `test:catalog` 30 of 30, `test:auth-config` 4 of 4, `test:client` 23 of 23, `test:source-bytes` 2 of 2, `test:backlog` 744 of 848 and `test:backlog-ui` 423 of 436. That computer had Next.js 16.4.6 installed, while `package.json` named 16.4.3. The counts in the dated paragraphs below are those of their days; the scripts hold more tests now.
+
 Checked on a development computer on November 16, 2026, for semantic search with the real provider: Voyage AI's `voyage-4`, reached with a model API key from a MongoDB Atlas account that has a payment method (Cloud Provider and Geography left on Any):
 
 - `npm run embeddings:index` embedded the 1,041 active passages of a copy of the live site's Source library in 15 seconds (418,150 tokens, in requests of up to 64 passages). A second run, in the form the Vercel build uses, embedded nothing and printed its one line.
@@ -306,8 +339,8 @@ Checked on the same Vercel test project on November 8, 2026, after the preview c
 
 Not checked:
 
-- This version has not run as the team's live site. On the team's Vercel project it has run only as previews of its pull request; the first time it runs as the live site will be the merge.
-- Applying the migrations that the production database has not run yet to the real production database. Which ones those are was not read from the production database for this guide; migrations 002 to 011 were run only on local and test databases by the people who wrote them.
+- A full test of the team's live site by a person. For the time up to December 3, 2026, this guide records only the points at the top of this section.
+- The production database itself. That every migration in the table is applied there follows only from the passed build of December 1, 2026. No one read the database for this guide.
 - Account recovery links and backup and restore have not been exercised on a hosted site.
 - Neon's per-preview database branch on a Git-connected project.
 
@@ -317,3 +350,6 @@ Not checked:
 - Anyone who knows an email address can lock that account out of sign-in for 15 minutes by failing ten attempts. A second administrator account is the workaround.
 - Old deployments keep running the old code until they are deleted (step 6).
 - Backups are manual: `npm run backup`, described in `docs/READINESS_REVIEW.md`. Nothing is scheduled.
+- The two daily limits on model calls (`ASSISTANT_CLAUDE_DAILY_CALLS_PER_ACCOUNT` and `ASSISTANT_CLAUDE_DAILY_CALLS`) count a call only after its question is logged. Questions that arrive at the same moment can pass a limit. This was not tested. The hourly question limit has no such gap: it counts and reserves one question at a time.
+- The build applies the database changes (its step 2) before it builds the app (its step 5). If a later step fails, the previous deployment stays live on a database that already has the new changes. Nothing takes them back: no migration undoes another.
+- The assistant recognises an emergency that is happening now by fixed lists of wordings (`src/lib/assistant/written-answer.ts`). A question that describes one in other words is answered like any other question, and the passages that give 911 are not added for it.

@@ -117,7 +117,10 @@ test("[org-06] the rollback and 'Not checked' lines say what this version does, 
   assert.doesNotMatch(guide, /While rolled back, the site is the old version: no sign-in/);
   assert.doesNotMatch(guide, /This version has not been deployed to the team's Vercel project/);
   assert.ok(between("## Rolling back", "## Previews that can sign in").includes("- While rolled back, the site runs the previous production version."));
-  assert.ok(between("Not checked:", "## Known limits").includes("- This version has not run as the team's live site."));
+  // Since the merge of December 1, 2026 the older line would be untrue. The list now names what is
+  // still not checked on the live site.
+  assert.doesNotMatch(guide, /This version has not run as the team's live site/);
+  assert.ok(between("Not checked:", "## Known limits").includes("- A full test of the team's live site by a person."));
 });
 
 test("[org-06] the guide does not say that the spec asks for pgvector", () => {
