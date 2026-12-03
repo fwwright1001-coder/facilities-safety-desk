@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
       "./node_modules/pdf-parse/dist/worker/**/*",
     ],
   },
+  // No "X-Powered-By: Next.js" header.
+  poweredByHeader: false,
   async headers() {
     return [
       {
@@ -21,6 +23,18 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "same-origin" },
+          // A browser that reached the site over HTTPS keeps to HTTPS for two years. The same
+          // value the host already sends for this site, so the header never gets shorter there.
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+          // The app uses no camera, microphone or location.
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          // Only the parts that cannot break a page. No rule for scripts or styles:
+          // the framework writes small scripts into each page, and a rule without a
+          // per-request key for them would stop the app.
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+          },
         ],
       },
     ];
