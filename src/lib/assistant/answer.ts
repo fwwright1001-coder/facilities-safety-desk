@@ -96,7 +96,7 @@ const LIVE_CLEARANCE =
 // forklift operator" or "the operator" is one (round 2c).
 const NOT_ONE_PERSON = String.raw`(?:Employees?|Staff|Students?|Workers?|Faculty|Facilities|Managers?|Supervisors?|People|Someone|Anyone|Everyone|Everybody|Nobody|The|This|That|These|Those|We|You|Security|Housekeeping|Maintenance|Grounds|Dining|Contractors?|Volunteers?|Interns?)\b`;
 const personWith = (name: string) =>
-  String.raw`(?:[Ii]|he|she|they|(?!${NOT_ONE_PERSON})${name}|(?:my|our|the|this|that|your) (?:[a-z]+ )?(?:coworker|co-worker|colleague|employee|operator|driver|worker|student|son|daughter|husband|wife|boss|supervisor|friend|trainee|technician|mechanic|custodian|guard|officer|intern|volunteer|contractor|staffer|staff member))`;
+  String.raw`(?:[Ii]|he|she|they|(?!${NOT_ONE_PERSON})${name}|(?:my|our|the|this|that|your) (?:[a-zß-öø-ÿ]+ )?(?:coworker|co-worker|colleague|employee|operator|driver|worker|student|son|daughter|husband|wife|boss|supervisor|friend|trainee|technician|mechanic|custodian|guard|officer|intern|volunteer|contractor|staffer|staff member))`;
 const DECISION_BE = String.raw`(?:[Ii]s|[Aa]m|[Aa]re)`;
 const DECISION_MAY = String.raw`(?:[Cc]an|[Mm]ay|[Ss]hould|[Ww]ill|[Cc]ould)`;
 function decisionRules(person: string, flags: string) {
@@ -113,7 +113,7 @@ function decisionRules(person: string, flags: string) {
     withHealth: [
       // "Can he return to work tomorrow?", "Can I come back to work with a cast?"
       new RegExp(
-        String.raw`\b${DECISION_MAY}\s+${person}\s+(?:\w+\s+){0,2}?(?:return|go back|come back|get back|be back)\b[^.?!]*\b(?:to work|to driving|to duty|on the forklift)\b`,
+        String.raw`\b${DECISION_MAY}\s+${person}\s+(?:[\wÀ-ÖØ-öø-ÿ]+\s+){0,2}?(?:return|go back|come back|get back|be back)\b[^.?!]*\b(?:to work|to driving|to duty|on the forklift)\b`,
         flags,
       ),
       // "May she operate the forklift again?"
@@ -125,13 +125,20 @@ function decisionRules(person: string, flags: string) {
   };
 }
 // A capital letter tells a name from a common word ("Can Employees ...").
-const DECISION_RULES = decisionRules(personWith("[A-Z][a-z]+"), "");
+// accented-names: a name may hold the accented letters of Western European
+// languages ("José", "Renée", "Søren", "Peña"): the range the emergency rule
+// reads (LETTER in written-answer.ts). Before, "Is Jose cleared to return to
+// work?" stopped here and "Is José ...?" went on. The same letters may stand
+// in a second name ("Can Maria Muñoz return ...": the words between the
+// person and the verb, in the rule above) and in the word between "my" and
+// the person word ("my café coworker", in personWith).
+const DECISION_RULES = decisionRules(personWith("[A-ZÀ-ÖØ-Þ][a-zß-öø-ÿ]+"), "");
 // wave2-102: where the live code (0f07525) stopped the question anyway
 // ("go / get / return ... back to work"), or where the question has no
 // lower-case letter to tell a name by, any word may be the name ("can pat",
 // "CAN PAT") and the rule reads capital letters too. A group word still
 // frees the question ("CAN EMPLOYEES GO BACK TO WORK ...").
-const DECISION_RULES_ANY_CASE = decisionRules(personWith("[a-z]+"), "i");
+const DECISION_RULES_ANY_CASE = decisionRules(personWith("[a-zß-öø-ÿ]+"), "i");
 // Shown when only related passages were found, or after Claude declined or
 // its reply was held back: like every refusal, it points to emergency help
 // (round 2 of the overhaul; the review of round 1 found it had none).
