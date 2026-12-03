@@ -132,7 +132,8 @@ test("[wave2-101 guard] a question that is not an emergency never gets the sente
 
 test("[wave2-101 guard] the guide fallback otherwise keeps its text and sections", async () => {
   const { answer } = await answerWithTrace(QUESTION, undefined, GUIDE, throws().transport, null);
-  assert.equal(answer.message, `Here is what the available sources support. ${EMERGENCY}`);
+  // emergency-first: the sentence comes first.
+  assert.equal(answer.message, `${EMERGENCY} Here is what the available sources support.`);
   const { answer: noModel } = await answerWithTrace(QUESTION, undefined, GUIDE, null, null);
   assert.deepEqual(answer.sections, noModel.sections);
 });

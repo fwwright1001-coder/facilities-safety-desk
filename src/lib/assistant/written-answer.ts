@@ -115,6 +115,27 @@ const ALWAYS_LIFE_THREATENING = anyOf([
 const NOT_A_THING = `(?<!\\b(?:car|truck|van|vehicle|forklift|cart|line|queue|elevator|lift|traffic|belt|door|gate|clock|it|bus|train)s?\\s+(?:is\\s+|was\\s+|has\\s+been\\s+)?(?:still\\s+)?)`;
 // A computer, a phone, a page or a machine that is "not responding" is no person.
 const NOT_A_DEVICE = `(?<!\\b(?:computer|laptop|pc|screen|monitor|app|website|site|page|phone|printer|system|server|program|software|portal|link|e-?mail|keyboard|mouse|tablet|fan|generator|machine|motor|pump|engine|elevator|alarm|sensor|panel|thermostat|unit|device|equipment|tool|battery|reader|scanner|camera|lock|terminal|kiosk|radio|projector|router|network|account|card)s?\\s+(?:is\\s+|was\\s+|keeps\\s+|has\\s+been\\s+)?(?:still\\s+)?)`;
+// emergency-first: the pieces of the "is bleeding" line in PERSON_PARTS
+// below. Like every line of that list it counts only when the question also
+// names a person (lifeThreateningIn checks that).
+// 1. Not right after paint, ink or a dye, which also "bleed", and not after
+//    two ways of speaking ("my heart is bleeding", "the budget is bleeding").
+//    Equipment is not on this list on purpose: "the worker at the pump is
+//    bleeding" counts.
+const NOT_PAINT_OR_A_SAYING = `(?<!\\b(?:ink|paint|dye|stain|colou?rs?|heart|budget)\\s*)`;
+// 2. Not a repair: "bleeding the brake lines", "bleeding all the lines",
+//    "bleeding off the pressure", "bleeding out the hydraulic lines",
+//    "bleeding air". Only these words may stand before the thing that is
+//    bled, so "bleeding near tanks 3 and 4", "bleeding a little" and
+//    "bleeding out all over the floor" count.
+const A_REPAIR = `(?:(?:out|off|down)\\s+(?:of\\s+)?)?(?:(?:all|any|some)\\s+(?:of\\s+)?)?(?:(?:the|a|an)\\s+)?(?:(?:brake|hydraulic|fuel|coolant|cooling|water|oil|gas|front|rear|main)\\s+)?(?:brakes?|lines?|radiators?|hoses?|valves?|systems?|pumps?|cylinders?|tanks?|air|pressure|steam)`;
+// 3. Not a way of speaking ("bleeding money", "bleeding-edge") and not a
+//    topic ("bleeding control", "bleeding kits", "bleeding gums").
+const A_SAYING_OR_A_TOPIC = `(?:money|cash|staff|customers|rust|edge|control|kits?|training|gums|disorders?)`;
+// 4. Not a general question about records: "Is bleeding from a paper cut
+//    recordable?" starts its sentence with "Is bleeding" and goes on to
+//    "recordable" or "reportable".
+const NOT_A_QUESTION_ABOUT_RECORDS = `(?!(?<=^\\s*|[.!?]\\s+)(?:is|are)\\s+bleeding[^.!?]*${START}(?:reportable|recordable)${END})`;
 const PERSON_WORDS = [
   "someone", "somebody", "som1", "some1", "anyone", "anybody", "he", "she", "they", "him", "her", "them", "his", "hers",
   "person", "people", "man", "men", "woman", "women", "boy", "girl", "child", "children", "kid", "baby",
@@ -165,6 +186,14 @@ const PERSON_PARTS = [
   `${NOT_A_THING}${START}(?:not|no\\s+longer|(?:is|are|was|were|has|have)n['’]?t)\\s+moving${END}`,
   `${START}drown(?:ing|ed|s)?${END}(?!\\s+in\\s+(?:work|paperwork|e-?mails?|debt|homework|meetings?|tasks?)${END})`,
   `${START}bleeding\\s+out${END}(?!\\s+(?:the|a|an|any|all)${END})`,
+  // emergency-first: "is bleeding" with no word for how badly ("fell from a
+  // ladder and is bleeding", "he's still bleeding", "is now bleeding", "has
+  // been bleeding"), for a person. Its four pieces are explained above
+  // PERSON_WORDS. "Bleeding out" also has its own line above.
+  `${NOT_PAINT_OR_A_SAYING}${NOT_A_QUESTION_ABOUT_RECORDS}(?:${START}(?:is|are|hes|shes|theyre|(?:has|have)\\s+been)|['’](?:s|re|ve)(?:\\s+been)?)\\s+(?:(?:still|now|also|really|badly)\\s+)?bleeding${END}(?![\\s-]+(?:${A_REPAIR}|${A_SAYING_OR_A_TOPIC})${END})`,
+  // The same in Spanish ("está sangrando"). "Mi corazón está sangrando" is a
+  // way of speaking.
+  `(?<!coraz[óo]n\\s+)${START}est[áa]n?\\s+sangrando${END}`,
   `${START}(?:slump(?:ed|s|ing)?|keel(?:ed|s|ing)?)\\s+over${END}`,
   // "he's turning blue", "her lips are blue"; the litmus paper is no person.
   `${START}(?:lips|face|skin|he|she|they|him|her|someone|person|guy|man|woman|child|baby|kid)(?:['’]s|\\s+(?:is|are|was|were|look|looks))?\\s+(?:(?:turn(?:ed|ing|s)?|going)\\s+)?(?:blue|purple)${END}`,

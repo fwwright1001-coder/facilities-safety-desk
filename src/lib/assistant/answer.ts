@@ -60,6 +60,16 @@ export const SOURCE_VERSION = createHash("sha256")
 // purpose: an organisation's own procedure may say to call campus security
 // first, and a number in the code could contradict it.
 export const EMERGENCY = "For an immediate emergency, contact emergency services.";
+// emergency-first: the emergency sentence first, once, and the rest of the
+// message after it. For an emergency happening now (service.ts).
+export function emergencySentenceFirst(message: string) {
+  const rest = message
+    .split(EMERGENCY)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(" ");
+  return rest ? `${EMERGENCY} ${rest}` : EMERGENCY;
+}
 
 // A decision about one person (may this employee go back to work?). The
 // model's rule 5 is the real guard. This only keeps a prepared guide, which

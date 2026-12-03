@@ -2,6 +2,7 @@ import "server-only";
 import {
   answerFromTopics,
   EMERGENCY,
+  emergencySentenceFirst,
   evidenceFor,
   needsIndividualDecision,
   offTopicOrRuleChange,
@@ -173,7 +174,11 @@ type TracedAnswer = {
 // gave the answer: no writer (robustness-503), an AI-written answer whatever
 // it cites (safety-301), the guide or passages after a model failure, a
 // pause, a withheld reply or "the passages do not answer" (answers-301), a
-// refusal or "not covered". The sentence is added once, never twice.
+// refusal or "not covered". The sentence is there once, never twice.
+// emergency-first: it comes first, before anything else in the message. A
+// person in an emergency must not have to read to the end to find it. For
+// every other question the message is left as it is, and so is the refusal
+// of a question that is off topic or asks to change the rules.
 export async function answerWithTrace(
   question: string,
   signal?: AbortSignal,
@@ -185,12 +190,20 @@ export async function answerWithTrace(
   semantic: SemanticSearch | null | undefined = undefined,
 ): Promise<TracedAnswer> {
   const result = await answerOnAnyPath(question, signal, catalog, transport, semantic);
-  return emergencyNow(question) && !result.answer.message.includes(EMERGENCY)
-    ? {
-        ...result,
-        answer: { ...result.answer, message: `${result.answer.message} ${EMERGENCY}` },
-      }
-    : result;
+  if (!emergencyNow(question)) return result;
+  // A question off topic or asking to change the rules keeps its refusal as
+  // it was (safety-305): the sentence is only added, last, when it is missing.
+  if (offTopicOrRuleChange(question))
+    return result.answer.message.includes(EMERGENCY)
+      ? result
+      : {
+          ...result,
+          answer: { ...result.answer, message: `${result.answer.message} ${EMERGENCY}` },
+        };
+  return {
+    ...result,
+    answer: { ...result.answer, message: emergencySentenceFirst(result.answer.message) },
+  };
 }
 
 async function answerOnAnyPath(

@@ -483,14 +483,15 @@ test("[safety-301] an AI-written answer to an emergency that cites no 911 passag
   assert.match(answer.message, /contact emergency services/);
 });
 
-test("[safety-301 guard] an emergency answer that already cites the 911 passage is left as written", async () => {
+test("[safety-301 guard] an emergency answer that already cites the 911 passage keeps its text; the emergency sentence comes first", async () => {
   const tag = tagOf(EMERGENCY_NOW, "numbers")!;
   assert.ok(tag);
   const model = fake(full(point("Call 911 first.", [tag], "Now")));
   const { answer } = await answerWithTrace(EMERGENCY_NOW, undefined, CATALOG, model.transport, null);
   assert.equal(answer.method, "ai-written");
   // wave2-101: the emergency sentence is added whatever the answer cites.
-  assert.equal(answer.message, `Here is what the cited passages say. ${EMERGENCY}`);
+  // emergency-first: it comes first.
+  assert.equal(answer.message, `${EMERGENCY} Here is what the cited passages say.`);
   assert.deepEqual(answer.evidence.map((e) => e.id), ["numbers"]);
 });
 
