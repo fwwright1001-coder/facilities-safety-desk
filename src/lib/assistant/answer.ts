@@ -449,11 +449,19 @@ export function answerFromTopics(
       answered: false,
       message: INDIVIDUAL_NOT_ESTABLISHED,
     };
+  // no-forklift-hint: the two bundled topics are a next step only while the
+  // library holds nothing else. Once the organisation's own documents are
+  // loaded, the reply points to people and to the library instead. It names
+  // no office and no number: the app holds no contact outside the documents.
+  // "If it can wait" stands in front because this reply is also shown in an
+  // emergency (with no model, or when the emergency rule does not read the
+  // question): the two steps must not read as the first thing to do.
   return {
     ...base,
     outcome: "unsupported",
     answered: false,
-    message:
-      `I could not establish an answer in the active source collection. Try a specific question about forklift safety, Tennessee employer reporting, or a Lipscomb document in the Source library. ${EMERGENCY}`,
+    message: custom
+      ? `I could not establish an answer in the active source collection. If it can wait, ask a supervisor or a Safety manager, or look through the documents in the Source library. ${EMERGENCY}`
+      : `I could not establish an answer in the active source collection. Try a specific question about forklift safety, Tennessee employer reporting, or a Lipscomb document in the Source library. ${EMERGENCY}`,
   };
 }
