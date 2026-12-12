@@ -688,9 +688,12 @@ export function writerSchema(tags: string[] = TAGS): Record<string, unknown> {
 }
 export const WRITER_SCHEMA = writerSchema();
 
-// Passage text is data. A stray tag in it must not close the block it sits in.
+// Passage text is data. A stray tag in it must not close the block it sits in
+// or open one of its own, however it is spaced ("< /passage>", "</ passage>")
+// or spelled ("<system>", a look-alike letter, a full-width bracket). A "<"
+// before anything but a letter ("< 50 ppm") stays as written.
 function inert(text: string) {
-  return text.replace(/<(?=\/?(?:passages?|question)\b)/gi, "&lt;");
+  return text.replace(/[<＜﹤](?=\s*\/?\s*\p{L})/gu, "&lt;");
 }
 function attribute(text: string) {
   return text.replace(/["<>\n\r]/g, " ").trim();
