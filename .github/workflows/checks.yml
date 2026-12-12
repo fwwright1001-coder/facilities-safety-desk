@@ -1,5 +1,5 @@
 # Automatic checks for every pull request and every push to master:
-# the type check, the lint, and the eight test scripts that need no database
+# the type check, the lint, and the nine test scripts that need no database
 # and no key (npm run test:ci).
 #
 # Left out by name:
