@@ -9,42 +9,64 @@ import { warmAssistant } from "./warm-assistant";
 import { authOptions, createAuth } from "../src/lib/auth-config";
 import { createPool } from "../src/lib/db/pool";
 import { migrate, seed, seedSources } from "./database";
+import { authLocalDbPort, databaseStartFailure } from "./auth-local-port";
 
 async function main() {
   if (process.env.VERCEL)
     throw new Error("Local review accounts must not be provisioned on Vercel.");
+  const port = authLocalDbPort(process.env);
   await mkdir(".local", { recursive: true });
   if (!existsSync(".env.local"))
     await writeFile(
       ".env.local",
-      `DATABASE_URL=postgresql://postgres:local-auth-demo-only@127.0.0.1:54331/postgres\nBETTER_AUTH_URL=http://127.0.0.1:3103\nBETTER_AUTH_SECRET=${randomBytes(48).toString("base64url")}\n`,
+      `DATABASE_URL=postgresql://postgres:local-auth-demo-only@127.0.0.1:${port}/postgres\nBETTER_AUTH_URL=http://127.0.0.1:3103\nBETTER_AUTH_SECRET=${randomBytes(48).toString("base64url")}\n`,
       { flag: "wx", mode: 0o600 },
     );
   process.loadEnvFile(".env.local");
   const url = new URL(process.env.DATABASE_URL!);
+  // .env.local written by an earlier start on another port: same own database.
+  if (
+    url.hostname === "127.0.0.1" &&
+    url.password === "local-auth-demo-only" &&
+    url.port !== String(port)
+  ) {
+    url.port = String(port);
+    process.env.DATABASE_URL = url.toString();
+  }
   if (
     url.hostname !== "127.0.0.1" ||
-    url.port !== "54331" ||
+    url.port !== String(port) ||
     new URL(process.env.BETTER_AUTH_URL!).hostname !== "127.0.0.1"
   )
     throw new Error(
       "Local launcher requires its isolated loopback database and app URL.",
     );
   const directory = path.resolve(".test-db/auth");
+  // The database's last messages, shown only if it cannot start.
+  const log: string[] = [];
+  const keep = (message: unknown) => {
+    log.push(String(message));
+    if (log.length > 50) log.shift();
+  };
   const postgres = new EmbeddedPostgres({
     databaseDir: directory,
     user: "postgres",
     password: "local-auth-demo-only",
-    port: 54331,
+    port,
     persistent: true,
     initdbFlags: ["--encoding=UTF8", "--locale=C"],
     postgresFlags: ["-c", "listen_addresses=127.0.0.1"],
-    onLog: () => {},
-    onError: () => {},
+    onLog: keep,
+    onError: keep,
   });
   if (!existsSync(path.join(directory, "PG_VERSION")))
     await postgres.initialise();
-  await postgres.start();
+  log.length = 0;
+  try {
+    await postgres.start();
+  } catch {
+    throw new Error(databaseStartFailure(port, log));
+  }
   const pool = createPool();
   let child: ChildProcess | undefined;
   let stopping = false;
@@ -121,7 +143,7 @@ async function main() {
       if (!existing.rowCount) await auth.api.createUser({ body: account });
     }
     console.log(
-      "Isolated auth database ready on 127.0.0.1:54331. Review credentials are in .local/review-accounts.json (not Git).",
+      `Isolated auth database ready on 127.0.0.1:${port}. Review credentials are in .local/review-accounts.json (not Git).`,
     );
     if (!process.argv.includes("--db-only")) {
       console.log(

@@ -58,6 +58,8 @@ The first time, `npm ci` takes about 3 to 6 minutes and `npm run auth:local` abo
 
 The launcher starts its own PostgreSQL on port 54331, applies the migrations, loads 150 fictional records and two source documents, creates three fictional accounts, builds the app and starts it. Ctrl+C in that terminal stops it (answer Y if asked) and keeps the data. If you closed the window instead and the next start fails, an old copy may still hold port 3103 or 54331: restart the computer and try again.
 
+If the database cannot start because port 54331 is taken (on some Windows computers the system reserves it), the launcher shows the database's own message. Choose another port with the setting `AUTH_LOCAL_DB_PORT`, a whole number from 1024 to 65535, in the same terminal: in PowerShell `$env:AUTH_LOCAL_DB_PORT = "55432"`, then `npm run auth:local` (macOS or Linux: `AUTH_LOCAL_DB_PORT=55432 npm run auth:local`). Set it again in each new terminal; the app stays at http://127.0.0.1:3103. `npm run test:access`, and `npm run test:restore` without `RESTORE_REHEARSAL_URL`, still expect the database on 54331.
+
 - The generated sign-in details are in the file `review-accounts.json`, in the `.local` folder inside the repository folder. The folder is hidden in Finder and Explorer, so open a second terminal in the same folder and type `cat .local/review-accounts.json`. The entry with `"role": "admin"` is the Safety manager / admin; the two with `"role": "user"` are Employees. Copy a password without the quotation marks.
 - To switch accounts, sign out with the icon next to your name at the bottom of the left menu (behind the ☰ button in a narrow window), then sign in again.
 - Turn off your browser's page translation while comparing exact labels and messages.
