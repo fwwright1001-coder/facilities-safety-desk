@@ -39,7 +39,7 @@
     "test:auth-config": "node --conditions=react-server --import tsx --test tests/auth-config.test.ts",
     "test:session-lifetime": "node --conditions=react-server --import tsx --test tests/session-lifetime.test.ts",
     "test:catalog": "tsx --test tests/source-catalog.test.ts",
-    "test:client": "tsx --test tests/client-api.test.ts tests/client-api-offline.test.ts",
+    "test:client": "tsx --test tests/client-api.test.ts tests/client-api-offline.test.ts tests/answer-points.test.ts",
     "test:mfa": "tsx scripts/check-mfa-recovery.ts",
     "test:sources": "tsx scripts/check-sources.ts",
     "test:claude-path": "tsx scripts/check-assistant-claude.ts",
