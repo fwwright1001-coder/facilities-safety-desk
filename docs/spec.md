@@ -70,7 +70,10 @@ then lists the topics it can help with.
 Rules: never answer without a cited passage; one fixed decline template; a retrieval score threshold below
 which the app declines; every question that reaches the assistant is logged with whether it was answered. A
 declined question is logged with its text for report 3, except one the rules decline as personal (pay or benefits,
-a diagnosis or treatment, a decision about one person): it is logged without its wording.
+a diagnosis or treatment, a decision about one person): it is logged without its wording. So is a question that
+gets the reply about clearance to go back to work because of its own wording (a question that gets that reply only
+because it touches more than four guides keeps its text); that can include an ordinary question, such as one about a
+forklift. Every other question is logged with its text.
 
 ## Part 3: Records and reports (insights)
 

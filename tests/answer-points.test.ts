@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import AnswerPoints from "../src/components/AnswerPoints";
 import type { AnswerSection, AssistantAnswer } from "../src/lib/assistant/answer";
 
@@ -66,4 +68,14 @@ test("each numbered link is as easy to tap as the source buttons, at least 44 by
 
 test("an AI-written reply with no points draws no empty answer block", () => {
   assert.equal(draw("ai-written", []), "");
+});
+
+// The page itself must draw every answer through AnswerPoints, so an AI-written answer reads as one
+// answer there too. The answers of the page live in its state, so this reads the page's source.
+test("the assistant page draws each answer through AnswerPoints", () => {
+  const page = readFileSync(path.join(__dirname, "..", "src", "components", "SafetyAssistant.tsx"), "utf8");
+  assert.match(page, /^import AnswerPoints from "@\/components\/AnswerPoints";\r?$/m);
+  assert.match(page, /<AnswerPoints turnId=\{turn\.id\} result=\{turn\.result\} \/>/);
+  // The page no longer draws the points itself, one block per point.
+  assert.doesNotMatch(page, /turn\.result\.sections\.map/);
 });

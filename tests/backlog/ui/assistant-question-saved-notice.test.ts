@@ -65,6 +65,16 @@ test("[ux-207] the note does not promise that every personal question is caught"
   assert.doesNotMatch(note, /medical details\)/);
 });
 
+// Added Dec 13, 2026 (Claude), after clearance-log: a question that gets the
+// clearance reply is logged as a placeholder too, also an ordinary one.
+test("[clearance-log] the note says a question that gets the clearance reply is saved without its wording", () => {
+  const note = privacyNote(render());
+  assert.match(
+    note,
+    /So are most of the ones that get the reply about clearance to go back to work, and that can include an ordinary question, such as one about a forklift\./,
+  );
+});
+
 test("[ux-207] the note no longer says only 'existing statistics'", () => {
   assert.doesNotMatch(render(), /existing statistics/);
 });
