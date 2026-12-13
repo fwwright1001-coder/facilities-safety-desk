@@ -204,13 +204,28 @@ export function evidenceFor(
 // about one person, is no gap in the documents, and its words can be
 // personal; it is still counted. Null for every other question. The pay and
 // medical words are the PERSONAL rule above (the one scopeGap refuses with).
+// clearance-log: a prepared guide shows the clearance reply by a wider test
+// (LIVE_CLEARANCE) than needsIndividualDecision, so "She had a near miss.
+// Does she need retraining before she goes back to work?" got that reply and
+// kept its words. The rule now also reads the reply: a question that the
+// wider test reads as a clearance question, and whose reply says that the
+// sources "do not establish an individual's clearance to work", is logged
+// without its words. The cost: the wider test reads pieces of words ("safe"
+// in "safety" before "certificate", "go" in "forgot" before "back to work").
+// So a question with nothing personal that gets this reply loses its words
+// too ("What must a forklift safety training certificate include?"). A
+// caller that passes no reply gets the two rules alone, as before.
 export function logRule(
   question: string,
-  answer: Pick<AssistantAnswer, "answered">,
+  answer: Pick<AssistantAnswer, "answered"> & Partial<Pick<AssistantAnswer, "message">>,
 ): "pay-medical" | "individual" | null {
   if (answer.answered) return null;
   if (ruleForms(question).some((q) => PERSONAL.test(q))) return "pay-medical";
-  return needsIndividualDecision(question) ? "individual" : null;
+  return needsIndividualDecision(question) ||
+    (answer.message?.includes("individual's clearance to work") &&
+      ruleForms(question).some((q) => LIVE_CLEARANCE.test(q)))
+    ? "individual"
+    : null;
 }
 
 // ws3-2b: more wordings of the prompt-attack rule. Synonyms of "ignore" and
